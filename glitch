@@ -1,0 +1,78 @@
+-- LIBRARY
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+-- SERVICES
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+
+-- INJECTION MESSAGE (Sirf ek baar show hoga)
+local StarterGui = game:GetService("StarterGui")
+StarterGui:SetCore("ChatMakeSystemMessage", {
+    Color = Color3.new(0, 1, 0); -- Green Color
+    Font = Enum.Font.SourceSansBold;
+    Text = "[AquaModz] Script Injected Successfully! Type /help for commands.";
+})
+
+-------------------------------------------------
+-- COMMAND SYSTEM (GUI ke bina)
+-------------------------------------------------
+local Prefix = "/"
+
+local Commands = {}
+
+-- Function to register a new command
+local function RegisterCommand(name, aliases, description, callback)
+    Commands[string.lower(name)] = {
+        Aliases = aliases,
+        Description = description,
+        Callback = callback
+    }
+end
+
+-- Command to show all available commands
+RegisterCommand("help", {}, "Shows all commands", function()
+    local message = "Available Commands:\n"
+    for name, cmd in pairs(Commands) do
+        message = message .. Prefix .. name .. " - " .. cmd.Description .. "\n"
+    end
+    StarterGui:SetCore("ChatMakeSystemMessage", {
+        Color = Color3.new(1, 1, 0); -- Yellow Color
+        Font = Enum.Font.SourceSans;
+        Text = message;
+    })
+end)
+
+-- Command to enable/disable fighting
+RegisterCommand("fight", {}, "Toggles fighting on/off", function()
+    local currentStatus = LocalPlayer:GetAttribute("Fighting")
+    if currentStatus == nil then currentStatus = false end
+    LocalPlayer:SetAttribute("Fighting", not currentStatus)
+    StarterGui:SetCore("ChatMakeSystemMessage", {
+        Color = Color3.new(0, 1, 1); -- Cyan Color
+        Font = Enum.Font.SourceSans;
+        Text = "[AquaModz] Fighting is now " .. tostring(not currentStatus);
+    })
+end)
+
+-- Main chat listener to execute commands
+LocalPlayer.Chatted:Connect(function(message)
+    if string.sub(message, 1, #Prefix) == Prefix then
+        local args = {}
+        for word in string.gmatch(string.sub(message, #Prefix + 1), "%S+") do
+            table.insert(args, word)
+        end
+        
+        local commandName = string.lower(args[1])
+        table.remove(args, 1)
+
+        if Commands[commandName] then
+            Commands[commandName].Callback(args)
+        else
+            StarterGui:SetCore("ChatMakeSystemMessage", {
+                Color = Color3.new(1, 0, 0); -- Red Color
+                Font = Enum.Font.SourceSans;
+                Text = "[AquaModz] Error: Unknown command '" .. commandName .. "'. Type /help.";
+            })
+        end
+    end
+end)
